@@ -35,6 +35,11 @@
     .brand { display: flex; flex-direction: column; min-width: 0; }
     h1 { font-size: 0.98rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .updated { font-size: 0.68rem; color: var(--muted); }
+    .day-pill {
+      display: inline-block; margin-top: 3px; font-size: 0.68rem; font-weight: 700;
+      color: #e2e8f0; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px; padding: 2px 8px; width: fit-content;
+    }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .icon-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--accent);
@@ -227,6 +232,7 @@
     <div class="brand">
       <h1>🚲 Moirans ↔ Crolles</h1>
       <div class="updated" id="updated">Chargement Météo-France…</div>
+      <div class="day-pill" id="target-day-label">📅 Jour pris en compte : …</div>
     </div>
     <div class="header-actions">
       <button class="icon-btn" onclick="refreshAll()" title="Actualiser">↻</button>
@@ -408,7 +414,7 @@
     }
 
     async function fetchHourlyWeather(lat, lon, refTempsArray = null) {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation,precipitation_probability&models=meteofrance_seamless,ecmwf_ifs025&timezone=Europe%2FParis&forecast_days=1`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation,precipitation_probability&models=meteofrance_seamless,ecmwf_ifs025&timezone=Europe%2FParis&forecast_days=2`;
       const res = await fetch(url);
       if (!res.ok) throw new Error("Erreur API météo");
       const raw = await res.json();
@@ -442,14 +448,30 @@
       };
     }
 
-    function getTodayDateString() {
+    // Si le refresh est fait avant 9h -> journée actuelle ; si fait à partir de 19h -> lendemain ;
+    // entre 9h et 19h -> journée actuelle (matin & après-midi).
+    function getTargetDateInfo() {
       const now = new Date();
+      const hour = now.getHours();
+      const target = new Date(now);
+      let isTomorrow = false;
+      if (hour >= 19) {
+        target.setDate(target.getDate() + 1);
+        isTomorrow = true;
+      }
       const pad = n => String(n).padStart(2, "0");
-      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const dateStr = `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}`;
+      const labelFr = target.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+      return {
+        dateStr,
+        isTomorrow,
+        label: `${isTomorrow ? "Demain" : "Aujourd'hui"} · ${labelFr}`
+      };
     }
 
     function findHourIndex(data, hour) {
-      const target = `${getTodayDateString()}T${String(hour).padStart(2, "0")}:00`;
+      const { dateStr } = getTargetDateInfo();
+      const target = `${dateStr}T${String(hour).padStart(2, "0")}:00`;
       return (data.hourly?.time || []).indexOf(target);
     }
 
@@ -619,6 +641,8 @@
 
     async function loadWeather() {
       const upd = document.getElementById("updated");
+      const dayInfo = getTargetDateInfo();
+      document.getElementById("target-day-label").textContent = `📅 ${dayInfo.label}`;
       upd.textContent = "Mise à jour Météo-France…";
       try {
         const [crollesRaw, moirans] = await Promise.all([
