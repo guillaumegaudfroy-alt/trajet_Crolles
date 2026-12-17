@@ -13,234 +13,365 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(34, 197, 94, 0.45);
       --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.45);
       --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --bad-border: rgba(239, 68, 68, 0.45);
       --accent: #38bdf8;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.4; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    h1 { font-size: 1.15rem; font-weight: 700; }
-    .refresh-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--accent);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    body { background: var(--bg); color: var(--text); padding: 10px; line-height: 1.35; }
+
+    /* BARRE EN-TÊTE COMPACTE */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px;
     }
+    .brand { display: flex; flex-direction: column; min-width: 0; }
+    h1 { font-size: 0.98rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .updated { font-size: 0.68rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--accent);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* VUE SYNTHÉTIQUE (WIDGET) : MATIN & SOIR CÔTE À CÔTE */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .summary-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .summary-card.state-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+    .summary-card.state-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .summary-card.state-bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+    }
+
+    .sum-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    }
+    .sum-label {
+      font-size: 0.76rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase;
+    }
+    .sum-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+      background: var(--warn);
+    }
+    .state-ok .sum-dot { background: var(--ok); box-shadow: 0 0 8px rgba(34,197,94,0.7); }
+    .state-warn .sum-dot { background: var(--warn); box-shadow: 0 0 8px rgba(245,158,11,0.7); }
+    .state-bad .sum-dot { background: var(--bad); box-shadow: 0 0 8px rgba(239,68,68,0.7); }
+
+    .sum-advice {
+      font-size: 0.88rem; font-weight: 800; line-height: 1.2;
+    }
+    .state-ok .sum-advice { color: #86efac; }
+    .state-warn .sum-advice { color: #fcd34d; }
+    .state-bad .sum-advice { color: #fca5a5; }
+
+    .sum-meta {
+      font-size: 0.7rem; color: #e2e8f0; display: flex; flex-direction: column; gap: 1px;
+    }
+    .sum-meta b { color: #ffffff; }
+
+    /* BOUTON POUR ÉTENDRE EN PLEINE PAGE */
+    .expand-btn {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .expand-btn:hover { background: rgba(56, 189, 248, 0.1); }
+
+    /* VUE DÉTAILLÉE (MASQUÉE PAR DÉFAUT EN MODE WIDGET) */
+    #details-section {
+      display: none;
+    }
+    body.expanded #details-section {
+      display: block;
+    }
+    body.expanded .summary-grid {
+      margin-bottom: 10px;
+    }
+
+    /* CARTES DÉTAILLÉES */
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 12px;
+      padding: 12px; margin-bottom: 10px;
     }
-    .card h2 { font-size: 0.95rem; color: var(--accent); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card h2 {
+      font-size: 0.9rem; color: var(--accent); margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
     .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
     }
     .badge-ok { background: rgba(34,197,94,0.2); color: var(--ok); }
     .badge-warn { background: rgba(245,158,11,0.2); color: var(--warn); }
     .badge-bad { background: rgba(239,68,68,0.2); color: var(--bad); }
+
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .slot {
-      background: rgba(15,23,42,0.6); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      background: rgba(15,23,42,0.6); border: 1px solid var(--border); border-radius: 10px; padding: 9px;
     }
-    .slot-title { font-size: 0.8rem; color: var(--muted); }
-    .slot-time { font-size: 0.98rem; font-weight: 700; margin: 2px 0; }
-    .slot-detail { font-size: 0.76rem; color: #cbd5e1; margin-top: 3px; line-height: 1.35; }
+    .slot-title { font-size: 0.75rem; color: var(--muted); }
+    .slot-time { font-size: 0.92rem; font-weight: 700; margin: 2px 0; }
+    .slot-detail { font-size: 0.72rem; color: #cbd5e1; margin-top: 2px; }
     .hour-line {
       margin-top: 4px; padding: 4px 6px; border-radius: 6px;
       background: rgba(30,41,59,0.75); border: 1px solid rgba(51,65,85,0.7);
-      font-size: 0.74rem; color: #e2e8f0;
+      font-size: 0.72rem; color: #e2e8f0;
     }
     .hour-line b { color: var(--accent); }
     .reco {
-      margin-top: 10px; padding: 10px; border-radius: 10px; font-size: 0.85rem;
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 0.8rem;
       background: rgba(56,189,248,0.1); border-left: 4px solid var(--accent);
     }
-    .train-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+    /* TRANSPORTS & LIENS */
+    .train-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .train-row {
       background: rgba(15,23,42,0.65); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      padding: 8px 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
     }
-    .train-main { font-size: 0.88rem; font-weight: 700; }
-    .train-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .train-main { font-size: 0.82rem; font-weight: 700; }
+    .train-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
     .status-ok {
       color: var(--ok); background: rgba(34,197,94,0.16); border: 1px solid rgba(34,197,94,0.4);
-      padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+      padding: 3px 7px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
     }
     .status-bad {
       color: #fca5a5; background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.5);
-      padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; text-align: right; max-width: 54%;
+      padding: 3px 7px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; text-align: right; max-width: 54%;
     }
-    .token-box { display: flex; gap: 6px; margin-top: 8px; }
-    .token-input {
-      flex: 1; background: #0f172a; border: 1px solid var(--border); color: var(--text);
-      padding: 8px 10px; border-radius: 8px; font-size: 0.8rem;
-    }
-    .token-btn {
-      background: var(--accent); color: #0f172a; border: none; border-radius: 8px;
-      padding: 8px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .token-btn-clear {
-      background: #334155; color: var(--text); border: none; border-radius: 8px;
-      padding: 8px 10px; font-size: 0.8rem; cursor: pointer;
-    }
-    .help-box {
-      margin-top: 8px; padding: 10px; border-radius: 10px; font-size: 0.78rem;
-      background: rgba(15,23,42,0.55); border: 1px dashed var(--border); color: #cbd5e1;
-    }
-    .help-box a { color: var(--accent); font-weight: 600; text-decoration: none; }
-    .help-box ol { margin-left: 16px; margin-top: 4px; }
-    .help-box li { margin-bottom: 3px; }
     .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     a.btn-link {
       display: block; text-align: center; text-decoration: none;
       background: #0f172a; border: 1px solid var(--border); color: var(--text);
-      padding: 10px 8px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+      padding: 9px 8px; border-radius: 10px; font-size: 0.78rem; font-weight: 600;
     }
-    a.btn-link span { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
-    .small { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 6px; }
-    .notice { font-size: 0.76rem; color: #cbd5e1; margin-top: 4px; }
-    .dg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .dg-item {
-      background: rgba(15,23,42,0.65); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; text-decoration: none; color: var(--text); display: block;
-    }
-    .dg-item b { display: block; font-size: 0.8rem; color: var(--accent); margin-bottom: 2px; }
-    .dg-item span { display: block; font-size: 0.72rem; color: var(--muted); }
-    .dg-status { font-size: 0.76rem; color: #cbd5e1; margin-top: 6px; }
+    a.btn-link span { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+    /* PARAMÈTRES AVANCÉS (TOKEN API CACHÉ) */
     details.settings-panel {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 14px; margin-bottom: 12px;
+      padding: 10px 12px; margin-bottom: 10px;
     }
     details.settings-panel summary {
-      font-size: 0.9rem; font-weight: 700; color: var(--muted); cursor: pointer;
+      font-size: 0.82rem; font-weight: 700; color: var(--muted); cursor: pointer;
       list-style: none; display: flex; justify-content: space-between; align-items: center;
     }
     details.settings-panel summary::-webkit-details-marker { display: none; }
-    details.settings-panel summary::after { content: "▾"; font-size: 1rem; transition: transform 0.2s; }
-    details.settings-panel[open] summary::after { transform: rotate(180deg); }
-    details.settings-panel[open] summary { color: var(--accent); margin-bottom: 10px; }
+    details.settings-panel summary::after { content: "▾"; font-size: 0.95rem; }
+    details.settings-panel[open] summary { color: var(--accent); margin-bottom: 8px; }
+    .token-box { display: flex; gap: 6px; margin-top: 8px; }
+    .token-input {
+      flex: 1; background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 7px 9px; border-radius: 8px; font-size: 0.78rem;
+    }
+    .token-btn {
+      background: var(--accent); color: #0f172a; border: none; border-radius: 8px;
+      padding: 7px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .token-btn-clear {
+      background: #334155; color: var(--text); border: none; border-radius: 8px;
+      padding: 7px 9px; font-size: 0.78rem; cursor: pointer;
+    }
+    .help-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 0.72rem;
+      background: rgba(15,23,42,0.55); border: 1px dashed var(--border); color: #cbd5e1;
+    }
+    .help-box a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .help-box ol { margin-left: 16px; margin-top: 4px; }
+    .notice { font-size: 0.72rem; color: #cbd5e1; }
+    .small { font-size: 0.7rem; color: var(--muted); text-align: center; margin-top: 4px; }
   </style>
 </head>
 <body>
+  <!-- EN-TÊTE COMPACT -->
   <header>
-    <div>
+    <div class="brand">
       <h1>🚲 Moirans ↔ Crolles</h1>
-      <div class="small" style="text-align:left;" id="updated">Chargement météo (Météo-France) & trafic…</div>
+      <div class="updated" id="updated">Chargement Météo-France…</div>
     </div>
-    <button class="refresh-btn" onclick="refreshAll()">↻ Actualiser</button>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="refreshAll()" title="Actualiser">↻</button>
+    </div>
   </header>
 
-  <!-- ALLER MATIN (DÉPART GARE DE MOIRANS) -->
-  <section class="card">
-    <h2>
-      <span>☀️ Aller Matin · Gare de Moirans</span>
-      <span id="badge-am" class="badge badge-warn">…</span>
-    </h2>
-    <div class="grid">
-      <div class="slot">
-        <div class="slot-title">Départs Moirans (Vélo OK)</div>
-        <div class="slot-time">06h34 · 06h52</div>
-        <div class="slot-detail">Vers Gières Univ. ou Brignoud</div>
-        <div class="hour-line" id="temp-am-moirans">Gare de Moirans : …</div>
+  <!-- VUE PRINCIPALE DU WIDGET : MATIN & SOIR + CODE COULEUR -->
+  <section class="summary-grid" aria-label="Résumé matin et soir">
+    <div class="summary-card state-warn" id="sum-am">
+      <div class="sum-top">
+        <span class="sum-label">☀️ Matin</span>
+        <span class="sum-dot" aria-hidden="true"></span>
       </div>
-      <div class="slot">
-        <div class="slot-title">Météo-France heure par heure</div>
-        <div class="hour-line" id="weather-am-gieres">Gières Univ. : …</div>
-        <div class="hour-line" id="weather-am-brignoud">Brignoud : …</div>
-        <div class="hour-line" id="weather-am-crolles">Crolles : …</div>
+      <div class="sum-advice" id="sum-am-advice">Analyse…</div>
+      <div class="sum-meta">
+        <span>Trains : <b>06h34 · 06h52</b></span>
+        <span id="sum-am-temp">07h–08h : --°C</span>
+        <span id="sum-am-rain">Pluie max : --%</span>
       </div>
     </div>
-    <div class="reco" id="reco-am">Analyse des conditions vélo Gières Univ. ↔ Crolles et Brignoud ↔ Crolles…</div>
-  </section>
 
-  <!-- TRANSPORTS EN COMMUN (TER / BUS C11) ADOSÉS À DATA.GOUV.FR & SNCF -->
-  <section class="card">
-    <h2>
-      <span>🚆 Transports en commun (Moirans / Brignoud / C11)</span>
-      <span id="badge-trains" class="badge badge-warn">Trafic</span>
-    </h2>
-    <div class="notice" id="sncf-status-msg">
-      Données transports en commun adossées à <b>data.gouv.fr</b> (TER SNCF & SMMAG / M réso).
-    </div>
-    <div class="train-list" id="train-list"></div>
-
-  </section>
-
-  <!-- RETOUR SOIR -->
-  <section class="card">
-    <h2>
-      <span>🌆 Retour Soir (Crolles ↔ Brignoud)</span>
-      <span id="badge-pm" class="badge badge-warn">…</span>
-    </h2>
-    <div class="grid">
-      <div class="slot">
-        <div class="slot-title">Départs Brignoud</div>
-        <div class="slot-time">17h28 · 18h00</div>
-        <div class="slot-detail">Crolles ↔ Brignoud (vélo ou pied)</div>
-        <div class="hour-line" id="temp-pm-brignoud">Gare de Brignoud : …</div>
+    <div class="summary-card state-warn" id="sum-pm">
+      <div class="sum-top">
+        <span class="sum-label">🌆 Soir</span>
+        <span class="sum-dot" aria-hidden="true"></span>
       </div>
-      <div class="slot">
-        <div class="slot-title">Météo-France heure par heure</div>
-        <div class="hour-line" id="weather-pm-crolles">Crolles : …</div>
-        <div class="hour-line" id="weather-pm-gieres">Gières Univ. : …</div>
-        <div class="hour-line" id="weather-pm-moirans">Moirans (arrivée) : …</div>
+      <div class="sum-advice" id="sum-pm-advice">Analyse…</div>
+      <div class="sum-meta">
+        <span>Trains : <b>17h28 · 18h00</b></span>
+        <span id="sum-pm-temp">17h–18h : --°C</span>
+        <span id="sum-pm-rain">Pluie max : --%</span>
       </div>
-    </div>
-    <div class="reco" id="reco-pm">Analyse des conditions retour (vélo ou à pied)…</div>
-  </section>
-
-
-
-  <!-- LIENS DIRECTS TER / C11 -->
-  <section class="card">
-    <h2><span>🚨 Accès Direct Info Trafic & Bus C11</span></h2>
-    <div class="links">
-      <a class="btn-link" href="https://www.sncf-connect.com/train/horaires/moirans/brignoud" target="_blank">
-        TER Moirans ↔ Brignoud
-        <span>Retards & suppressions SNCF</span>
-      </a>
-      <a class="btn-link" href="https://www.sncf-connect.com/train/horaires/moirans/grenoble-universites-gieres" target="_blank">
-        TER Moirans ↔ Gières U.
-        <span>État du trafic en direct</span>
-      </a>
-      <a class="btn-link" href="https://www.reso-m.fr/" target="_blank">
-        Bus C11 (M réso)
-        <span>La Buisse / Grenoble / Crolles</span>
-      </a>
-      <a class="btn-link" href="https://www.ter.sncf.com/auvergne-rhone-alpes/se-deplacer/info-trafic" target="_blank">
-        Info Trafic TER AURA
-        <span>Travaux, grèves & incidents</span>
-      </a>
     </div>
   </section>
 
-  <!-- PARAMÈTRES AVANCÉS (TOKEN API CACHÉ EN BAS DE PAGE) -->
-  <details class="settings-panel">
-    <summary>⚙️ Paramètres avancés · Jeton API SNCF (optionnel)</summary>
-    <div class="notice">
-      Ajoutez un jeton gratuit SNCF (Navitia) pour superposer les retards et suppressions temps réel sur les gares de Moirans et Brignoud.
-    </div>
-    <div class="token-box">
-      <input id="sncf-token" class="token-input" type="password" placeholder="Jeton API SNCF (ex: 12345678-abcd-...)" />
-      <button class="token-btn" onclick="saveTokenAndLoad()">Valider</button>
-      <button class="token-btn-clear" onclick="clearToken()" title="Effacer le jeton">✕</button>
-    </div>
-    <div class="help-box">
-      <b>Obtenir un jeton gratuit SNCF en 2 min :</b>
-      <ol>
-        <li>Allez sur <a href="https://numerique.sncf.com/startup/api/token-developpeur/" target="_blank">numerique.sncf.com/startup/api/token-developpeur</a></li>
-        <li>Cliquez sur <b>Demander un jeton</b> (inscription gratuite par e-mail).</li>
-        <li>Copiez la clé reçue, collez-la ci-dessus puis cliquez sur <b>Valider</b> (stockée uniquement sur votre téléphone).</li>
-      </ol>
-    </div>
-  </details>
+  <!-- BOUTON D'EXTENSION EN PLEINE PAGE -->
+  <button class="expand-btn" id="toggle-expand" onclick="toggleDetails()">
+    ⤢ Afficher tous les détails
+  </button>
 
-  <div class="small">
-    Modèle météo : <b>Météo-France (meteofrance_seamless)</b> · Indexation horaire exacte Europe/Paris.<br>
-    Astuce Samsung : Menu (⋮) → <b>Ajouter à l'écran d'accueil</b>.
-  </div>
+  <!-- CONTENU DÉTAILLÉ (AFFICHÉ QUAND ÉTENDU) -->
+  <main id="details-section">
+    <!-- ALLER MATIN -->
+    <section class="card">
+      <h2>
+        <span>☀️ Aller Matin · Gare de Moirans</span>
+        <span id="badge-am" class="badge badge-warn">…</span>
+      </h2>
+      <div class="grid">
+        <div class="slot">
+          <div class="slot-title">Départs Moirans (Vélo OK)</div>
+          <div class="slot-time">06h34 · 06h52</div>
+          <div class="slot-detail">Vers Gières Univ. ou Brignoud</div>
+          <div class="hour-line" id="temp-am-moirans">Gare de Moirans : …</div>
+        </div>
+        <div class="slot">
+          <div class="slot-title">Météo-France heure par heure</div>
+          <div class="hour-line" id="weather-am-gieres">Gières Univ. : …</div>
+          <div class="hour-line" id="weather-am-brignoud">Brignoud : …</div>
+          <div class="hour-line" id="weather-am-crolles">Crolles : …</div>
+        </div>
+      </div>
+      <div class="reco" id="reco-am">Analyse des conditions vélo Gières Univ. ↔ Crolles et Brignoud ↔ Crolles…</div>
+    </section>
+
+    <!-- RETOUR SOIR -->
+    <section class="card">
+      <h2>
+        <span>🌆 Retour Soir (Crolles ↔ Brignoud)</span>
+        <span id="badge-pm" class="badge badge-warn">…</span>
+      </h2>
+      <div class="grid">
+        <div class="slot">
+          <div class="slot-title">Départs Brignoud</div>
+          <div class="slot-time">17h28 · 18h00</div>
+          <div class="slot-detail">Crolles ↔ Brignoud (vélo ou pied)</div>
+          <div class="hour-line" id="temp-pm-brignoud">Gare de Brignoud : …</div>
+        </div>
+        <div class="slot">
+          <div class="slot-title">Météo-France heure par heure</div>
+          <div class="hour-line" id="weather-pm-crolles">Crolles : …</div>
+          <div class="hour-line" id="weather-pm-gieres">Gières Univ. : …</div>
+          <div class="hour-line" id="weather-pm-moirans">Moirans (arrivée) : …</div>
+        </div>
+      </div>
+      <div class="reco" id="reco-pm">Analyse des conditions retour (vélo ou à pied)…</div>
+    </section>
+
+    <!-- TRANSPORTS EN COMMUN -->
+    <section class="card">
+      <h2>
+        <span>🚆 Transports en commun (Moirans / Brignoud / C11)</span>
+        <span id="badge-trains" class="badge badge-warn">Trafic</span>
+      </h2>
+      <div class="notice" id="sncf-status-msg">
+        Consultez les horaires et l'info trafic via les liens directs ci-dessous.
+      </div>
+      <div class="train-list" id="train-list"></div>
+      <div class="links">
+        <a class="btn-link" href="https://www.sncf-connect.com/train/horaires/moirans/brignoud" target="_blank">
+          TER Moirans ↔ Brignoud
+          <span>Retards & suppressions SNCF</span>
+        </a>
+        <a class="btn-link" href="https://www.sncf-connect.com/train/horaires/moirans/grenoble-universites-gieres" target="_blank">
+          TER Moirans ↔ Gières U.
+          <span>État du trafic en direct</span>
+        </a>
+        <a class="btn-link" href="https://www.reso-m.fr/" target="_blank">
+          Bus C11 (M réso)
+          <span>La Buisse / Grenoble / Crolles</span>
+        </a>
+        <a class="btn-link" href="https://www.ter.sncf.com/auvergne-rhone-alpes/se-deplacer/info-trafic" target="_blank">
+          Info Trafic TER AURA
+          <span>Travaux, grèves & incidents</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- PARAMÈTRES AVANCÉS (TOKEN API CACHÉ) -->
+    <details class="settings-panel">
+      <summary>⚙️ Paramètres avancés · Jeton API SNCF (optionnel)</summary>
+      <div class="notice">
+        Ajoutez un jeton gratuit SNCF (Navitia) pour afficher les retards et suppressions temps réel sur Moirans et Brignoud.
+      </div>
+      <div class="token-box">
+        <input id="sncf-token" class="token-input" type="password" placeholder="Jeton API SNCF (ex: 12345678-abcd-...)" />
+        <button class="token-btn" onclick="saveTokenAndLoad()">Valider</button>
+        <button class="token-btn-clear" onclick="clearToken()" title="Effacer le jeton">✕</button>
+      </div>
+      <div class="help-box">
+        <b>Obtenir un jeton gratuit SNCF :</b>
+        <ol>
+          <li>Allez sur <a href="https://numerique.sncf.com/startup/api/token-developpeur/" target="_blank">numerique.sncf.com/startup/api/token-developpeur</a></li>
+          <li>Cliquez sur <b>Demander un jeton</b> (inscription gratuite).</li>
+          <li>Collez la clé ci-dessus puis cliquez sur <b>Valider</b>.</li>
+        </ol>
+      </div>
+    </details>
+
+    <div class="small">
+      Modèle météo : <b>Météo-France (meteofrance_seamless)</b> · Heure Europe/Paris.
+    </div>
+  </main>
 
   <script>
-    // Coordonnées calées en fond de vallée / zones urbaines de référence
-    // pour éviter les écarts d'altitude ou de maille sur le Grésivaudan et l'Isère
     const POINTS = {
       moirans: { lat: 45.3250, lon: 5.5640, name: "Moirans" },
       gieres: { lat: 45.1840, lon: 5.7840, name: "Gières Univ." },
@@ -252,6 +383,13 @@
       moirans: "stop_area:SNCF:87747675",
       brignoud: "stop_area:SNCF:87747451"
     };
+
+    // Bascule vue synthétique widget <-> vue pleine page
+    function toggleDetails() {
+      const expanded = document.body.classList.toggle("expanded");
+      const btn = document.getElementById("toggle-expand");
+      btn.textContent = expanded ? "⤡ Réduire en vue widget" : "⤢ Afficher tous les détails";
+    }
 
     function getToken() {
       return localStorage.getItem("sncf_api_token") || "";
@@ -269,15 +407,12 @@
       loadSncfTrains();
     }
 
-    // Requête multi-modèles (AROME / Météo-France + meilleur modèle vallée) avec lissage de cohérence
     async function fetchHourlyWeather(lat, lon, refTempsArray = null) {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation,precipitation_probability&models=meteofrance_seamless,ecmwf_ifs025&timezone=Europe%2FParis&forecast_days=1`;
       const res = await fetch(url);
       if (!res.ok) throw new Error("Erreur API météo");
       const raw = await res.json();
 
-      // Normalisation : privilégie meteofrance_seamless et complète si manquant,
-      // puis contrôle l'écart de maille de vallée par rapport aux points voisins
       const h = raw.hourly || {};
       const times = h.time || [];
       const tMf = h["temperature_2m_meteofrance_seamless"] || h.temperature_2m || [];
@@ -288,8 +423,6 @@
       const cleanedTemp = times.map((tStr, i) => {
         let v = typeof tMf[i] === "number" ? tMf[i] : (typeof tEc[i] === "number" ? tEc[i] : null);
         if (v === null) return null;
-        // Si un profil de référence vallée est fourni et qu'un point présente un écart anormal > 2.2°C
-        // (effet de pente/altitude de maille), on pondère vers la référence de vallée
         if (refTempsArray && typeof refTempsArray[i] === "number") {
           const diff = v - refTempsArray[i];
           if (Math.abs(diff) > 2.2) {
@@ -309,29 +442,25 @@
       };
     }
 
-    // Date du jour au format YYYY-MM-DD (heure locale navigateur / Europe/Paris)
     function getTodayDateString() {
       const now = new Date();
       const pad = n => String(n).padStart(2, "0");
       return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     }
 
-    // Recherche exacte de l'index dans hourly.time (évite tout décalage UTC / indexation directe)
     function findHourIndex(data, hour) {
       const target = `${getTodayDateString()}T${String(hour).padStart(2, "0")}:00`;
-      const idx = (data.hourly?.time || []).indexOf(target);
-      return idx;
+      return (data.hourly?.time || []).indexOf(target);
     }
 
     function hourPoint(data, h) {
       const idx = findHourIndex(data, h);
-      if (idx === -1) {
-        return { temp: "--°C", mm: 0, prob: 0 };
-      }
+      if (idx === -1) return { tempNum: null, temp: "--°C", mm: 0, prob: 0 };
       const t = data.hourly.temperature_2m?.[idx];
       const mm = data.hourly.precipitation?.[idx] ?? 0;
       const p = data.hourly.precipitation_probability?.[idx] ?? 0;
       return {
+        tempNum: typeof t === "number" ? t : null,
         temp: typeof t === "number" ? `${t.toFixed(1).replace(".", ",")}°C` : "--°C",
         mm: Number(mm.toFixed(1)),
         prob: p
@@ -349,15 +478,19 @@
     function summarizeHours(data, hours) {
       let maxProb = 0;
       let totalMm = 0;
+      let temps = [];
       hours.forEach(h => {
         const idx = findHourIndex(data, h);
         if (idx === -1) return;
         const p = data.hourly.precipitation_probability?.[idx] ?? 0;
         const mm = data.hourly.precipitation?.[idx] ?? 0;
+        const t = data.hourly.temperature_2m?.[idx];
         if (p > maxProb) maxProb = p;
         totalMm += mm;
+        if (typeof t === "number") temps.push(t);
       });
-      return { maxProb, totalMm: Number(totalMm.toFixed(1)) };
+      const avgTemp = temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : null;
+      return { maxProb, totalMm: Number(totalMm.toFixed(1)), avgTemp };
     }
 
     function statusFromRain(stats) {
@@ -369,7 +502,13 @@
     function badgeLabel(level) {
       if (level === "ok") return "Sec · Vélo OK";
       if (level === "warn") return "Risque pluie";
-      return "Pluie · C11 / Équipement";
+      return "Pluie · C11 / Équip.";
+    }
+
+    function shortAdvice(level, isMorning) {
+      if (level === "ok") return isMorning ? "Vélo OK" : "Trajet sec";
+      if (level === "warn") return isMorning ? "Pluie possible" : "Averses poss.";
+      return "Bus C11 / Pluie";
     }
 
     function formatNavitiaTime(isoStr) {
@@ -408,15 +547,12 @@
         const dt = dep.stop_date_time || {};
         const baseTime = formatNavitiaTime(dt.base_departure_date_time || dt.departure_date_time);
         const realTime = formatNavitiaTime(dt.departure_date_time);
-
         const linkedDis = (dt.links) ? dt.links.find(l => l.type === "disruption") : null;
         const disObj = linkedDis ? disMap[linkedDis.id] : null;
 
         let delayMin = 0;
         if (dt.base_departure_date_time && dt.departure_date_time) {
-          const dBase = parseNavitiaDate(dt.base_departure_date_time);
-          const dReal = parseNavitiaDate(dt.departure_date_time);
-          delayMin = Math.round((dReal - dBase) / 60000);
+          delayMin = Math.round((parseNavitiaDate(dt.departure_date_time) - parseNavitiaDate(dt.base_departure_date_time)) / 60000);
         }
 
         const isCancelled = dt.data_freshness === "cancelled" ||
@@ -431,7 +567,7 @@
         if (isCancelled) {
           badgeHtml = `<div class="status-bad">SUPPRIMÉ${reasonText ? " · " + reasonText : ""}</div>`;
         } else if (delayMin > 0) {
-          badgeHtml = `<div class="status-bad">EN RETARD +${delayMin} min (nouv. ${realTime})${reasonText ? " · " + reasonText : ""}</div>`;
+          badgeHtml = `<div class="status-bad">+${delayMin} min (${realTime})${reasonText ? " · " + reasonText : ""}</div>`;
         } else if (reasonText) {
           badgeHtml = `<div class="status-bad">ALERTE · ${reasonText}</div>`;
         }
@@ -457,7 +593,7 @@
       if (!token) {
         badgeEl.className = "badge badge-warn";
         badgeEl.textContent = "Liens directs";
-        msgEl.innerHTML = "Consultez les horaires et l'info trafic via les liens directs ci-dessous (TER SNCF & Bus C11 / M réso), ou ouvrez l'option jeton API en bas de page si vous disposez d'une clé.";
+        msgEl.innerHTML = "Consultez les horaires et l'info trafic via les liens directs ci-dessous, ou renseignez un jeton API dans les paramètres.";
         listEl.innerHTML = "";
         return;
       }
@@ -468,10 +604,8 @@
           fetchDepartures(STOPS.moirans, token),
           fetchDepartures(STOPS.brignoud, token)
         ]);
-
         const rowsMoirans = renderTrainRows(moiransData.departures, moiransData.disruptions, "Moirans");
         const rowsBrignoud = renderTrainRows(brignoudData.departures, brignoudData.disruptions, "Brignoud");
-
         listEl.innerHTML = (rowsMoirans + rowsBrignoud) || `<div class="train-row"><div class="train-sub">Aucun départ trouvé sur la fenêtre courante.</div></div>`;
         badgeEl.className = "badge badge-ok";
         badgeEl.textContent = "Temps réel OK";
@@ -479,29 +613,25 @@
       } catch (err) {
         badgeEl.className = "badge badge-bad";
         badgeEl.textContent = "Erreur API";
-        msgEl.textContent = `Impossible de récupérer les trains temps réel (${err.message}). Vérifiez le jeton SNCF ou utilisez les liens ci-dessous.`;
+        msgEl.textContent = `Impossible de récupérer les trains temps réel (${err.message}).`;
       }
     }
 
     async function loadWeather() {
       const upd = document.getElementById("updated");
-      upd.textContent = "Mise à jour Météo-France en cours…";
+      upd.textContent = "Mise à jour Météo-France…";
       try {
-        // 1. Récupération des points de vallée de référence (Crolles & Moirans)
         const [crollesRaw, moirans] = await Promise.all([
           fetchHourlyWeather(POINTS.crolles.lat, POINTS.crolles.lon),
           fetchHourlyWeather(POINTS.moirans.lat, POINTS.moirans.lon)
         ]);
 
-        // Référence de vallée initiale basée sur Crolles (et Moirans en secours)
         const baseRefTemps = (crollesRaw.hourly.temperature_2m || []).map((tC, idx) => {
           const tM = moirans.hourly.temperature_2m?.[idx];
           if (typeof tC === "number" && typeof tM === "number") return (tC + tM) / 2;
           return typeof tC === "number" ? tC : tM;
         });
 
-        // 2. Récupération de Gières Univ. et Brignoud calées sur le profil de vallée
-        // afin d'éviter les écarts de maille/altitude en fond de cuvette grenobloise / Grésivaudan
         const [gieres, brignoud] = await Promise.all([
           fetchHourlyWeather(POINTS.gieres.lat, POINTS.gieres.lon, baseRefTemps),
           fetchHourlyWeather(POINTS.brignoud.lat, POINTS.brignoud.lon, baseRefTemps)
@@ -509,44 +639,61 @@
 
         const crolles = crollesRaw;
 
-        // Matin : Moirans 06h & 07h | Gières, Brignoud, Crolles 07h & 08h
+        // Détails horaires
         document.getElementById("temp-am-moirans").innerHTML = formatHourlyHtml("Gare de Moirans", moirans, [6, 7]);
         document.getElementById("weather-am-gieres").innerHTML = formatHourlyHtml("Gières Univ.", gieres, [7, 8]);
         document.getElementById("weather-am-brignoud").innerHTML = formatHourlyHtml("Brignoud", brignoud, [7, 8]);
         document.getElementById("weather-am-crolles").innerHTML = formatHourlyHtml("Crolles", crolles, [7, 8]);
 
-        // Soir : Brignoud, Crolles, Gières Univ. 17h & 18h | Moirans (arrivée) 18h & 19h
         document.getElementById("temp-pm-brignoud").innerHTML = formatHourlyHtml("Gare de Brignoud", brignoud, [17, 18]);
         document.getElementById("weather-pm-crolles").innerHTML = formatHourlyHtml("Crolles", crolles, [17, 18]);
         document.getElementById("weather-pm-gieres").innerHTML = formatHourlyHtml("Gières Univ.", gieres, [17, 18]);
         document.getElementById("weather-pm-moirans").innerHTML = formatHourlyHtml("Moirans (arrivée)", moirans, [18, 19]);
 
-        const worstAm = [
+        // Synthèse MATIN
+        const statsAmList = [
           summarizeHours(gieres, [7, 8]),
           summarizeHours(brignoud, [7, 8]),
           summarizeHours(crolles, [7, 8])
-        ].reduce((a, b) => (b.maxProb > a.maxProb ? b : a));
+        ];
+        const worstAm = statsAmList.reduce((a, b) => (b.maxProb > a.maxProb ? b : a));
         const lvlAm = statusFromRain(worstAm);
+        const avgTempAm = summarizeHours(crolles, [7, 8]).avgTemp;
+
+        const sumAmCard = document.getElementById("sum-am");
+        sumAmCard.className = `summary-card state-${lvlAm}`;
+        document.getElementById("sum-am-advice").textContent = shortAdvice(lvlAm, true);
+        document.getElementById("sum-am-temp").textContent = `Crolles 07h–08h : ${avgTempAm !== null ? avgTempAm.toFixed(1).replace(".", ",") + "°C" : "--°C"}`;
+        document.getElementById("sum-am-rain").textContent = `Pluie max : ${worstAm.maxProb}% (${worstAm.totalMm} mm)`;
+
         const bAm = document.getElementById("badge-am");
         bAm.className = `badge badge-${lvlAm}`;
         bAm.textContent = badgeLabel(lvlAm);
-
         document.getElementById("reco-am").innerHTML =
           lvlAm === "ok"
             ? "✅ <b>Feu vert vélo</b> depuis Gières Univ. ou Brignoud vers Crolles (départs Moirans 06h34 / 06h52)."
             : lvlAm === "warn"
             ? "⚠️ <b>Pluie possible</b> entre 07h et 08h : prévoir cape/pantalon de pluie ou envisager le <b>bus C11</b>."
-            : "🌧️ <b>Pluie probable</b> : privilégier le <b>bus C11</b> (La Buisse - Le Gay Giratoire ou Gare de Grenoble → Crolles).";
+            : "🌧️ <b>Pluie probable</b> : privilégier le <b>bus C11</b> (La Buisse ou Gare de Grenoble → Crolles).";
 
-        const worstPm = [
+        // Synthèse SOIR
+        const statsPmList = [
           summarizeHours(brignoud, [17, 18]),
           summarizeHours(crolles, [17, 18])
-        ].reduce((a, b) => (b.maxProb > a.maxProb ? b : a));
+        ];
+        const worstPm = statsPmList.reduce((a, b) => (b.maxProb > a.maxProb ? b : a));
         const lvlPm = statusFromRain(worstPm);
+        const avgTempPm = summarizeHours(brignoud, [17, 18]).avgTemp;
+
+        const sumPmCard = document.getElementById("sum-pm");
+        sumPmCard.className = `summary-card state-${lvlPm}`;
+        document.getElementById("sum-pm-advice").textContent = shortAdvice(lvlPm, false);
+        document.getElementById("sum-pm-temp").textContent = `Brignoud 17h–18h : ${avgTempPm !== null ? avgTempPm.toFixed(1).replace(".", ",") + "°C" : "--°C"}`;
+        document.getElementById("sum-pm-rain").textContent = `Pluie max : ${worstPm.maxProb}% (${worstPm.totalMm} mm)`;
+
         const bPm = document.getElementById("badge-pm");
         bPm.className = `badge badge-${lvlPm}`;
         bPm.textContent = badgeLabel(lvlPm);
-
         document.getElementById("reco-pm").innerHTML =
           lvlPm === "ok"
             ? "✅ <b>Trajet sec</b> entre Crolles et Brignoud gare pour les trains de <b>17h28</b> ou <b>18h00</b> (vélo ou pied)."
@@ -555,9 +702,9 @@
             : "🌧️ <b>Pluie probable</b> : éviter le vélo jusqu'à Gières Univ. — préférer <b>Brignoud (17h28/18h00)</b> avec équipement ou <b>bus C11</b>.";
 
         const now = new Date();
-        upd.textContent = `Météo-France mis à jour à ${now.getHours().toString().padStart(2, "0")}h${now.getMinutes().toString().padStart(2, "0")}`;
+        upd.textContent = `Météo-France · ${now.getHours().toString().padStart(2, "0")}h${now.getMinutes().toString().padStart(2, "0")}`;
       } catch (e) {
-        upd.textContent = "Erreur de chargement météo (vérifiez la connexion).";
+        upd.textContent = "Erreur de chargement météo.";
       }
     }
 
