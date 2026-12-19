@@ -328,14 +328,11 @@
         <span id="badge-trains" class="badge badge-warn">Trafic</span>
       </h2>
       <div class="notice" id="sncf-status-msg">
-        Consultez les horaires et l'info trafic via les liens directs ci-dessous. Les piles de widgets SNCF Connect restent gérées par One UI (pas de lien direct vers un onglet de pile).
+        Consultez les horaires et l'info trafic via les liens directs ci-dessous. Les piles de widgets SNCF Connect restent gérées par One UI.
       </div>
-      <div class="links" style="margin-top:6px;">
-        <button class="icon-btn" type="button" style="border-radius:10px;padding:8px;" onclick="launchSncfConnectApp()">
-          📱 Ouvrir appli SNCF Connect
-        </button>
-        <button class="icon-btn" type="button" style="border-radius:10px;padding:8px;" onclick="copyUrl('https://www.sncf-connect.com/billet-train/horaires')">
-          📋 Copier lien horaires
+      <div style="margin-top:6px;">
+        <button class="icon-btn" type="button" style="width:100%;border-radius:10px;padding:8px;" onclick="openSncfConnect()">
+          Ouvrir SNCF Connect
         </button>
       </div>
       <div class="train-list" id="train-list"></div>
@@ -351,10 +348,6 @@
         <a class="btn-link" href="https://www.reso-m.fr/" target="_blank" rel="noopener noreferrer">
           Bus C11 (M réso)
           <span>La Buisse / Grenoble / Crolles</span>
-        </a>
-        <a class="btn-link" href="https://www.sncf-connect.com/" target="_blank" rel="noopener noreferrer">
-          Accueil SNCF Connect
-          <span>Accès général</span>
         </a>
       </div>
     </section>
@@ -398,44 +391,8 @@
       brignoud: "stop_area:SNCF:87747451"
     };
 
-    // Bascule vue synthétique widget <-> vue pleine page
-    function _unused_openExternalLink(event, httpsUrl, androidPackage) {
-      const isAndroid = /Android/i.test(navigator.userAgent || "");
-      if (isAndroid && androidPackage) {
-        event.preventDefault();
-        const urlNoScheme = httpsUrl.replace(/^https?:\/\//, "");
-        const fallback = encodeURIComponent(httpsUrl);
-        const intentUrl = `intent://${urlNoScheme}#Intent;scheme=https;package=${androidPackage};S.browser_fallback_url=${fallback};end`;
-        window.location.href = intentUrl;
-        // Repli de sécurité si la WebView bloque le schéma intent://
-        setTimeout(() => {
-          window.open(httpsUrl, "_blank");
-        }, 1200);
-        return false;
-      }
-      return true;
-    }
-
-    function launchSncfConnectApp() {
-      const isAndroid = /Android/i.test(navigator.userAgent || "");
-      if (isAndroid) {
-        window.location.href = "intent://www.sncf-connect.com/#Intent;scheme=https;package=fr.sncf.sncfconnect;end";
-        setTimeout(() => {
-          window.open("https://www.sncf-connect.com/billet-train/horaires", "_blank", "noopener,noreferrer");
-        }, 1200);
-        return;
-      }
+    function openSncfConnect() {
       window.open("https://www.sncf-connect.com/billet-train/horaires", "_blank", "noopener,noreferrer");
-    }
-
-    async function copyUrl(url) {
-      const msgEl = document.getElementById("sncf-status-msg");
-      try {
-        await navigator.clipboard.writeText(url);
-        msgEl.textContent = "Lien copié : " + url;
-      } catch (_) {
-        msgEl.textContent = "Copiez manuellement : " + url;
-      }
     }
 
     function toggleDetails() {
@@ -495,8 +452,6 @@
       };
     }
 
-    // Si le refresh est fait avant 9h -> journée actuelle ; si fait à partir de 19h -> lendemain ;
-    // entre 9h et 19h -> journée actuelle (matin & après-midi).
     function getTargetDateInfo() {
       const now = new Date();
       const hour = now.getHours();
@@ -710,7 +665,6 @@
 
         const crolles = crollesRaw;
 
-        // Détails horaires
         document.getElementById("temp-am-moirans").innerHTML = formatHourlyHtml("Gare de Moirans", moirans, [6, 7]);
         document.getElementById("weather-am-gieres").innerHTML = formatHourlyHtml("Gières Univ.", gieres, [7, 8]);
         document.getElementById("weather-am-brignoud").innerHTML = formatHourlyHtml("Brignoud", brignoud, [7, 8]);
@@ -721,7 +675,6 @@
         document.getElementById("weather-pm-gieres").innerHTML = formatHourlyHtml("Gières Univ.", gieres, [17, 18]);
         document.getElementById("weather-pm-moirans").innerHTML = formatHourlyHtml("Moirans (arrivée)", moirans, [18, 19]);
 
-        // Synthèse MATIN
         const statsAmList = [
           summarizeHours(gieres, [7, 8]),
           summarizeHours(brignoud, [7, 8]),
@@ -747,7 +700,6 @@
             ? "⚠️ <b>Pluie possible</b> entre 07h et 08h : prévoir cape/pantalon de pluie ou envisager le <b>bus C11</b>."
             : "🌧️ <b>Pluie probable</b> : privilégier le <b>bus C11</b> (La Buisse ou Gare de Grenoble → Crolles).";
 
-        // Synthèse SOIR
         const statsPmList = [
           summarizeHours(brignoud, [17, 18]),
           summarizeHours(crolles, [17, 18])
