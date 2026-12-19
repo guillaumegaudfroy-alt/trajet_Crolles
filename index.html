@@ -332,19 +332,23 @@
       </div>
       <div class="train-list" id="train-list"></div>
       <div class="links">
-        <a class="btn-link" href="https://www.sncf-connect.com/train/horaires/moirans/brignoud" target="_blank">
+        <a class="btn-link" href="https://www.sncf-connect.com/train/horaires/moirans/brignoud"
+           onclick="return openExternalLink(event, 'https://www.sncf-connect.com/train/horaires/moirans/brignoud', 'fr.sncf.sncfconnect')">
           TER Moirans ↔ Brignoud
-          <span>Retards & suppressions SNCF</span>
+          <span>Ouvre SNCF Connect</span>
         </a>
-        <a class="btn-link" href="https://www.sncf-connect.com/train/horaires/moirans/grenoble-universites-gieres" target="_blank">
+        <a class="btn-link" href="https://www.sncf-connect.com/train/horaires/moirans/grenoble-universites-gieres"
+           onclick="return openExternalLink(event, 'https://www.sncf-connect.com/train/horaires/moirans/grenoble-universites-gieres', 'fr.sncf.sncfconnect')">
           TER Moirans ↔ Gières U.
-          <span>État du trafic en direct</span>
+          <span>Ouvre SNCF Connect</span>
         </a>
-        <a class="btn-link" href="https://www.reso-m.fr/" target="_blank">
+        <a class="btn-link" href="https://www.reso-m.fr/"
+           onclick="return openExternalLink(event, 'https://www.reso-m.fr/', null)">
           Bus C11 (M réso)
           <span>La Buisse / Grenoble / Crolles</span>
         </a>
-        <a class="btn-link" href="https://www.ter.sncf.com/auvergne-rhone-alpes/se-deplacer/info-trafic" target="_blank">
+        <a class="btn-link" href="https://www.ter.sncf.com/auvergne-rhone-alpes/se-deplacer/info-trafic"
+           onclick="return openExternalLink(event, 'https://www.ter.sncf.com/auvergne-rhone-alpes/se-deplacer/info-trafic', null)">
           Info Trafic TER AURA
           <span>Travaux, grèves & incidents</span>
         </a>
@@ -391,6 +395,24 @@
     };
 
     // Bascule vue synthétique widget <-> vue pleine page
+    // Ouverture fiable dans un widget Android : tente intent:// (app native) puis repli HTTPS
+    function openExternalLink(event, httpsUrl, androidPackage) {
+      const isAndroid = /Android/i.test(navigator.userAgent || "");
+      if (isAndroid && androidPackage) {
+        event.preventDefault();
+        const urlNoScheme = httpsUrl.replace(/^https?:\/\//, "");
+        const fallback = encodeURIComponent(httpsUrl);
+        const intentUrl = `intent://${urlNoScheme}#Intent;scheme=https;package=${androidPackage};S.browser_fallback_url=${fallback};end`;
+        window.location.href = intentUrl;
+        // Repli de sécurité si la WebView bloque le schéma intent://
+        setTimeout(() => {
+          window.open(httpsUrl, "_blank");
+        }, 1200);
+        return false;
+      }
+      return true;
+    }
+
     function toggleDetails() {
       const expanded = document.body.classList.toggle("expanded");
       const btn = document.getElementById("toggle-expand");
